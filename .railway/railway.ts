@@ -3,7 +3,7 @@
 import { defineRailway, github, preserve, project, service, volume } from "railway/iac";
 
 // Set to the GitHub repo that contains this project.
-const REPO = "YOUR_GITHUB_USER/epushserver-containerized";
+const REPO = "KeshariPiyush24/epushserver-containerized";
 
 export default defineRailway(() => {
   const db = service("db", {
