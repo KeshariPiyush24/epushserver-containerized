@@ -1,5 +1,6 @@
 // Railway project definition. Docker Compose users (EC2/VPS) can ignore this folder.
 // Preview: `railway config plan`   Apply: `railway config apply` (see README, "Deploy on Railway").
+// Mirrors the published Railway template (service names, variables, networking).
 import { defineRailway, github, project, service, volume } from "railway/iac";
 
 // Set to the GitHub repo that contains this project.
@@ -7,8 +8,10 @@ const REPO = "KeshariPiyush24/epushserver-containerized";
 
 // Every variable has a description: Railway shows it next to the input when someone deploys the template.
 // Cross-service values use the "${{service.VAR}}" string form because a typed db.env.X reference cannot carry a description.
+// Not declared on purpose, the images default them: PGDATA (db/railway-entrypoint.sh), DATA_DIR (docker/entrypoint.sh),
+// DB_PORT (Dockerfile). The public HTTPS domain is generated per project: `railway domain --service epushserver`.
 export default defineRailway(() => {
-  const db = service("db", {
+  const db = service("epush-db", {
     source: github(REPO, { rootDirectory: "/db" }),       // builds db/Dockerfile (schema baked in)
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
     deploy: { restartPolicyType: "ALWAYS" },
@@ -25,45 +28,33 @@ export default defineRailway(() => {
         value: "epush",
         description: "PostgreSQL user (also its superuser) created on first start and used by the ePush app. Leave the default unless you need another name.",
       },
-      PGDATA: {
-        value: "/var/lib/postgresql/data/pgdata",
-        description: "Folder where PostgreSQL stores its data. Must be a subfolder of the volume mount, because a fresh Railway volume contains lost+found and PostgreSQL rejects it. Do not change.",
-      },
     },
     volumeMounts: { "/var/lib/postgresql/data": volume("pg-data") },
   });
 
-  const web = service("web", {
+  const web = service("epushserver", {
     source: github(REPO),                                 // builds the root Dockerfile
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
     deploy: { restartPolicyType: "ALWAYS" },
     healthcheck: "/iclock/",
     healthcheckTimeout: 300,
-    tcpProxies: ["8080"],                                 // plain-HTTP port for biometric devices
+    tcpProxies: ["8080"],                                 // plain-HTTP port for biometric devices (ADMS)
     env: {
       DB_HOST: {
-        value: "${{db.RAILWAY_PRIVATE_DOMAIN}}",
+        value: "${{epush-db.RAILWAY_PRIVATE_DOMAIN}}",
         description: "Private-network hostname of the PostgreSQL service. Filled in automatically; do not change.",
       },
-      DB_PORT: {
-        value: "5432",
-        description: "Port PostgreSQL listens on inside Railway's private network. Leave as 5432.",
-      },
       DB_NAME: {
-        value: "${{db.POSTGRES_DB}}",
-        description: "PostgreSQL database the app connects to. Linked to POSTGRES_DB on the db service; do not change.",
+        value: "${{epush-db.POSTGRES_DB}}",
+        description: "PostgreSQL database the app connects to. Linked to POSTGRES_DB on the epush-db service; do not change.",
       },
       DB_USER: {
-        value: "${{db.POSTGRES_USER}}",
-        description: "PostgreSQL user the app connects as. Linked to POSTGRES_USER on the db service; do not change.",
+        value: "${{epush-db.POSTGRES_USER}}",
+        description: "PostgreSQL user the app connects as. Linked to POSTGRES_USER on the epush-db service; do not change.",
       },
       DB_PASSWORD: {
-        value: "${{db.POSTGRES_PASSWORD}}",
-        description: "PostgreSQL password the app connects with. Linked to the generated POSTGRES_PASSWORD on the db service; do not change.",
-      },
-      DATA_DIR: {
-        value: "/data",
-        description: "Mount path of the web volume. On start the app links its device-files and attendance-photo folders into it so they survive redeploys. Must match the volume mount path; do not change.",
+        value: "${{epush-db.POSTGRES_PASSWORD}}",
+        description: "PostgreSQL password the app connects with. Linked to the generated POSTGRES_PASSWORD on the epush-db service; do not change.",
       },
       PORT: {
         value: "8080",
@@ -72,6 +63,10 @@ export default defineRailway(() => {
       TZ: {
         value: "Asia/Kolkata",
         description: "Time zone of the app and its logs, as an IANA name (e.g. Asia/Kolkata, UTC). Set it to where your devices are, because attendance timestamps depend on it.",
+      },
+      JAVA_OPTS: {
+        value: "-Xms256m -Xmx1g -XX:+ExitOnOutOfMemoryError",
+        description: "JVM options for Tomcat. -Xmx1g caps the Java heap at 1 GB; raise it (e.g. -Xmx2g) for many devices or large logs, and keep -XX:+ExitOnOutOfMemoryError so the service restarts instead of hanging.",
       },
     },
     volumeMounts: { "/data": volume("web-data") },
