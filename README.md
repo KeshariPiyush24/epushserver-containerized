@@ -72,6 +72,19 @@ Restore into a fresh database (`down -v` first); restoring over existing tables 
 
 Persisted in named volumes: PostgreSQL data, device working files, attendance photos.
 
+## Crashes, restarts and reboots
+
+- **Auto-restart:** both services use `restart: unless-stopped`. If a container crashes, or the server reboots, Docker starts them again. This needs the Docker service itself to start on boot: on Linux run `sudo systemctl enable docker` once (Docker Desktop: enable "Start Docker Desktop when you sign in"). A container you stopped yourself (`docker compose stop` / `docker stop`) stays stopped until you start it.
+- **Out-of-memory:** the JVM is started with `-XX:+ExitOnOutOfMemoryError`, so a Java out-of-memory makes the container exit and restart instead of hanging half-alive.
+- **Data survives:** everything that matters is in named volumes (`pg-data`, `device-files`, `log-images`, `log-images-bl`). `docker compose down`, `up --build`, image upgrades, crashes and reboots keep them. Only `docker compose down -v` (or `docker volume rm`) deletes data.
+- **The schema is loaded once.** `db/schema.sql` runs only when PostgreSQL starts with an **empty** data volume (the very first start, or after `down -v`). On every later start PostgreSQL logs `Database directory appears to contain a database; Skipping initialization` and the file is ignored, so it can never overwrite or duplicate your data. Changing `db/schema.sql` later has no effect on an existing database.
+- **Logs are capped** at 3 × 10 MB per container, so they cannot fill the disk.
+- **Backups:** volumes protect against crashes, not against disk loss or deleting the volume. Take regular dumps and copy them off the server, e.g. a daily cron job:
+
+  ```bash
+  0 2 * * * cd /opt/epushserver && docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip > /var/backups/epush-$(date +\%F).sql.gz
+  ```
+
 ## Layout
 
 ```
