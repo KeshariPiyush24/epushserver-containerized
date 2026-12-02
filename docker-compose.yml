@@ -1,0 +1,64 @@
+# ePush server (eSSL) = Tomcat app + PostgreSQL. Everything is overridable from .env (see .env.example).
+# Crash/reboot safety: restart policies, healthchecks, named volumes for all data, capped logs.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}   # stop container logs from filling the disk
+
+services:
+  db:
+    build: ./db
+    restart: unless-stopped
+    logging: *logging
+    stop_grace_period: 30s
+    environment:
+      POSTGRES_DB: ${DB_NAME:-epushserver}
+      POSTGRES_USER: ${DB_USER:-epush}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-epush}
+      TZ: ${TZ:-Asia/Kolkata}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      retries: 12
+
+  web:
+    build: .
+    restart: unless-stopped
+    logging: *logging
+    stop_grace_period: 30s
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-epushserver}
+      DB_USER: ${DB_USER:-epush}
+      DB_PASSWORD: ${DB_PASSWORD:-epush}
+      TZ: ${TZ:-Asia/Kolkata}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx1g -XX:+ExitOnOutOfMemoryError}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - device-files:/usr/local/tomcat/webapps/iclock/WEB-INF/DeviceInfo
+      - log-images:/usr/local/tomcat/webapps/iclock/img/LogImage
+      - log-images-bl:/usr/local/tomcat/webapps/iclock/img/LogImageBL
+
+  # Optional DB UI: docker compose --profile tools up -d
+  adminer:
+    image: adminer:4
+    profiles: ["tools"]
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "${DB_UI_PORT:-8081}:8080"
+    depends_on:
+      - db
+
+volumes:
+  pg-data:
+  device-files:
+  log-images:
+  log-images-bl:

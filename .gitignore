@@ -1,0 +1,21 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local config and secrets (the template .env.example stays tracked)
+.env
+.env.*
+!.env.example
+
+# Backups and runtime output
+*.sql.bak
+backup*.sql
+*.log
+app/iclock/WEB-INF/logfile.txt
+app/iclock/WEB-INF/DeviceInfo/**
+app/iclock/img/LogImage/**
+app/iclock/img/LogImageBL/**
+app/iclock/img/LogTempImage/**
