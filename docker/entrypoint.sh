@@ -32,7 +32,9 @@ EOF
 APP=/usr/local/tomcat/webapps/iclock
 
 # Optional single-volume mode for platforms that allow one volume per service (e.g. Railway):
-# set DATA_DIR=/data and mount one volume there. Unset (Compose default) = nothing happens.
+# mount one volume and set DATA_DIR (Railway's RAILWAY_VOLUME_MOUNT_PATH is used automatically).
+# Neither is set under Compose = nothing happens.
+DATA_DIR="${DATA_DIR:-${RAILWAY_VOLUME_MOUNT_PATH:-}}"
 if [ -n "${DATA_DIR:-}" ]; then
   for d in WEB-INF/DeviceInfo img/LogImage img/LogImageBL; do
     t="$DATA_DIR/${d//\//_}"
