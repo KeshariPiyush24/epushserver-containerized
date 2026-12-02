@@ -19,3 +19,6 @@ app/iclock/WEB-INF/DeviceInfo/**
 app/iclock/img/LogImage/**
 app/iclock/img/LogImageBL/**
 app/iclock/img/LogTempImage/**
+
+# Railway IaC SDK
+.railway/node_modules/

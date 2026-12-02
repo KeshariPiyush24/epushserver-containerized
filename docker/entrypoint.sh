@@ -29,7 +29,26 @@ DB_USERNAME_POSTGRESQL=${DB_USER}
 DB_PASSWORD_POSTGRESQL=${DB_PASSWORD}
 EOF
 
-touch /usr/local/tomcat/webapps/iclock/WEB-INF/logfile.txt
+APP=/usr/local/tomcat/webapps/iclock
+
+# Optional single-volume mode for platforms that allow one volume per service (e.g. Railway):
+# set DATA_DIR=/data and mount one volume there. Unset (Compose default) = nothing happens.
+if [ -n "${DATA_DIR:-}" ]; then
+  for d in WEB-INF/DeviceInfo img/LogImage img/LogImageBL; do
+    t="$DATA_DIR/${d//\//_}"
+    if [ ! -L "$APP/$d" ]; then
+      mkdir -p "$t"
+      cp -a "$APP/$d/." "$t/"       # keep the subfolders the app expects
+      rm -rf "${APP:?}/$d"
+      ln -s "$t" "$APP/$d"
+    fi
+  done
+  # Tomcat only serves files behind symlinks (attendance photos) when linking is allowed.
+  mkdir -p "$APP/META-INF"
+  echo '<Context><Resources allowLinking="true"/></Context>' > "$APP/META-INF/context.xml"
+fi
+
+touch "$APP/WEB-INF/logfile.txt"
 
 echo "Waiting for PostgreSQL at ${DB_HOST}:${DB_PORT} ..."
 for i in $(seq 1 60); do

@@ -85,11 +85,44 @@ Persisted in named volumes: PostgreSQL data, device working files, attendance ph
   0 2 * * * cd /opt/epushserver && docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip > /var/backups/epush-$(date +\%F).sql.gz
   ```
 
+## Deploy on Railway (optional)
+
+Railway ignores `docker-compose.yml`, so `.railway/railway.ts` describes the same stack as two Railway services (`db` from `db/`, `web` from the root Dockerfile). Docker Compose on a VPS/EC2 is unaffected: Railway-only behaviour switches on only when `DATA_DIR` is set (Railway sets it; Compose never does).
+
+What differs from Compose, and how it is handled:
+
+| Compose | Railway |
+|---|---|
+| 3 volumes on `web` | Railway allows 1 volume per service. `DATA_DIR=/data` makes the entrypoint symlink the three app folders into that one volume |
+| Postgres data volume | Fresh Railway volumes contain `lost+found`, so `PGDATA` points at a subfolder |
+| `restart:` + Docker healthcheck | Restart policy `ALWAYS` + deploy-time healthcheck on `/iclock/` (Railway does not monitor continuously) |
+| Port `APP_PORT` | A TCP Proxy on port 8080 for devices; a generated domain (HTTPS) for the web UI only |
+
+Steps (needs the [Railway CLI](https://docs.railway.com/cli) and the repo pushed to GitHub):
+
+```bash
+# 1. In .railway/railway.ts set REPO to "<your-github-user>/<this-repo>"
+cd .railway && npm install && cd ..
+railway login && railway init --name epushserver
+railway config plan          # review
+railway config apply
+# 2. Set the DB password once, then redeploy db (it refuses to start without it)
+railway variable set POSTGRES_PASSWORD="$(openssl rand -hex 24)" --service db
+railway redeploy --service db --yes
+# 3. Public HTTPS URL for the web UI
+railway domain --service web
+```
+
+Point devices at the **TCP Proxy** host and port shown on the `web` service (Settings → Networking, also `RAILWAY_TCP_PROXY_DOMAIN` / `RAILWAY_TCP_PROXY_PORT`), not at the HTTPS domain. Railway's proxy port is random and has no fixed IP: use it only if your device accepts a hostname plus any port, otherwise use a VPS.
+
+Limits: redeploying a service that has a volume causes a short downtime; volume size is capped by your plan (Hobby 5 GB); Railway volume backups do not replace the `pg_dump` cron above. This path was verified locally under Railway-style constraints (one volume per service, `lost+found` in the Postgres volume, `PGDATA` subfolder, container recreate) and the IaC file was type-checked and evaluated offline, but it has not been deployed to a real Railway project.
+
 ## Layout
 
 ```
 Dockerfile, docker-compose.yml, .env.example
 docker/entrypoint.sh   renders DB config from env, waits for PostgreSQL, starts Tomcat
+.railway/railway.ts    optional Railway deployment definition (ignored by Compose)
 app/iclock/            the eSSL web app (from eSSL's ePushserver download)
 db/                    PostgreSQL image: eSSL's schema, auto-imported on first start
 docs/                  eSSL user manual
