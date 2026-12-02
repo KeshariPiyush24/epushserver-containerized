@@ -1,5 +1,7 @@
 # ePush Server (eSSL) — Docker
 
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/epushserver)
+
 The official eSSL ePush Server (Java/Tomcat web app) + PostgreSQL, packaged so it starts with one command on any host that runs Docker: Linux, macOS or Windows, on x86-64 or ARM. Biometric devices push attendance logs to it; you view them in the web UI or read them from PostgreSQL.
 
 ## Quick start
