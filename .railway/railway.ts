@@ -18,15 +18,15 @@ export default defineRailway(() => {
     env: {
       POSTGRES_PASSWORD: {
         value: "${{secret(32)}}",                          // Railway generates a random value once
-        description: "Password of the PostgreSQL user. Generated automatically on deploy and shared with the web service by reference, so leave it as is.",
+        description: "Password of the internal PostgreSQL superuser. Generated automatically. The superuser is refused from the network, so it is only usable inside the container; leave it as is.",
       },
       POSTGRES_DB: {
         value: "epushserver",
         description: "Name of the PostgreSQL database created on first start and used by the ePush app. Leave the default unless you need another name.",
       },
       POSTGRES_USER: {
-        value: "epush",
-        description: "PostgreSQL user (also its superuser) created on first start and used by the ePush app. Leave the default unless you need another name.",
+        value: "postgres",
+        description: "Internal PostgreSQL superuser. It is refused from the network; the app and database tools use PGUSER instead. Leave the default.",
       },
       // Standard Railway Postgres variables, so other services and tools can reference them (${{epush-db.DATABASE_URL}}).
       PGHOST: {
@@ -38,12 +38,12 @@ export default defineRailway(() => {
         description: "Port PostgreSQL listens on. Leave as 5432.",
       },
       PGUSER: {
-        value: "${{POSTGRES_USER}}",
-        description: "Standard libpq alias of POSTGRES_USER. Filled in automatically; do not change.",
+        value: "epush",
+        description: "PostgreSQL role the app and external tools (DataGrip, DBeaver) connect as. It owns the database but is not a superuser. Leave the default unless you need another name.",
       },
       PGPASSWORD: {
-        value: "${{POSTGRES_PASSWORD}}",
-        description: "Standard libpq alias of the generated POSTGRES_PASSWORD. Filled in automatically; do not change.",
+        value: "${{secret(32)}}",
+        description: "Password of PGUSER. Generated automatically and shared with the web service by reference, so leave it as is.",
       },
       PGDATABASE: {
         value: "${{POSTGRES_DB}}",
@@ -79,12 +79,20 @@ export default defineRailway(() => {
         description: "PostgreSQL database the app connects to. Linked to POSTGRES_DB on the epush-db service; do not change.",
       },
       DB_USER: {
-        value: "${{epush-db.POSTGRES_USER}}",
-        description: "PostgreSQL user the app connects as. Linked to POSTGRES_USER on the epush-db service; do not change.",
+        value: "${{epush-db.PGUSER}}",
+        description: "PostgreSQL user the app connects as. Linked to PGUSER on the epush-db service; do not change.",
       },
       DB_PASSWORD: {
-        value: "${{epush-db.POSTGRES_PASSWORD}}",
-        description: "PostgreSQL password the app connects with. Linked to the generated POSTGRES_PASSWORD on the epush-db service; do not change.",
+        value: "${{epush-db.PGPASSWORD}}",
+        description: "PostgreSQL password the app connects with. Linked to the generated PGPASSWORD on the epush-db service; do not change.",
+      },
+      ADMIN_USERNAME: {
+        value: "${{secret(12, \"abcdefghijklmnopqrstuvwxyz\")}}",
+        description: "Login name of the ePush web UI admin, applied on first start only. Generated randomly on deploy; read it here, or change it later in the web UI (Admin -> User Info).",
+      },
+      ADMIN_PASSWORD: {
+        value: "${{secret(20)}}",
+        description: "Password of the ePush web UI admin, applied on first start only. Generated randomly on deploy; read it here, then change it in the web UI (Admin -> User Info).",
       },
       PORT: {
         value: "8080",

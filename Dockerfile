@@ -5,6 +5,11 @@ RUN rm -rf /usr/local/tomcat/webapps/*
 COPY app/iclock/ /usr/local/tomcat/webapps/iclock/
 # Runtime dirs the app writes to are empty in the source, so git does not keep them.
 RUN cd /usr/local/tomcat/webapps/iclock && mkdir -p WEB-INF/DeviceInfo/DeviceErrorInfo WEB-INF/DeviceInfo/Device_Processed img/LogImage img/LogImageBL img/LogTempImage
+# Tomcat runs as this user; the entrypoint starts as root only to fix volume ownership, then drops to it.
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client \
+ && rm -rf /var/lib/apt/lists/*
+RUN useradd -r -u 10001 -M -d /usr/local/tomcat tomcat
+RUN mkdir -p /usr/local/tomcat/conf/Catalina/localhost && chown -R tomcat:tomcat /usr/local/tomcat/conf/Catalina
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
