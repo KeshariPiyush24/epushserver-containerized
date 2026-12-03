@@ -21,7 +21,7 @@
 
 </head>
 
-<body id="body_login" oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:LOGIN.InitPage()">
+<body id="body_login" onload="JavaScript:LOGIN.InitPage()">
 	<div id="container_login">
         <div class="container">
             <div id="login-form" class="login-form">

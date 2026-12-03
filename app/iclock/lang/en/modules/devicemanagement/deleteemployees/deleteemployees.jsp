@@ -44,7 +44,7 @@
 
 </head>
 
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:DELETEEMPLOYEES.InitPage()">
+<body onload="JavaScript:DELETEEMPLOYEES.InitPage()">
 
 	<div class="container-fluid">
 		<div class="row top-header">

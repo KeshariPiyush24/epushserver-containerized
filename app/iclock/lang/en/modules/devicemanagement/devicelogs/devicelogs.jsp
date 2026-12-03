@@ -32,7 +32,7 @@
 <link href="css/devicelogs.css" rel="stylesheet" type="text/css" />
 
 </head>
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:DEVICELOGS.InitPage()"
+<body onload="JavaScript:DEVICELOGS.InitPage()"
 	onunload="JavaScript:DEVICELOGS.ClosePage()">
 
 	<div class="container">

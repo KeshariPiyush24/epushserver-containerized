@@ -44,7 +44,7 @@
 
 </head>
 
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:REMOTEEMPLOYEEENROLLMENT.InitPage()">
+<body onload="JavaScript:REMOTEEMPLOYEEENROLLMENT.InitPage()">
 
 	<div class="container-fluid">
 		<div class="row top-header">

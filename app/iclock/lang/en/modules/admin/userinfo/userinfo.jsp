@@ -39,7 +39,7 @@
 
 </head>
 
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:USERINFO.InitPage()">
+<body onload="JavaScript:USERINFO.InitPage()">
 	<div class="container">
 		<div class="jqgrid-header ui-widget-header">
 

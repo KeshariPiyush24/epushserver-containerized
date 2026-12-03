@@ -27,7 +27,7 @@
 <link href="css/devicecommands.css" rel="stylesheet" type="text/css" />
 
 </head>
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:DEVICECOMMANDS.InitPage()"
+<body onload="JavaScript:DEVICECOMMANDS.InitPage()"
 	onunload="JavaScript:DEVICECOMMANDS.ClosePage()">
 
 	<div class="container">

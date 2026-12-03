@@ -27,7 +27,7 @@
 <link href="css/deviceemployees.css" rel="stylesheet" type="text/css" />
 
 </head>
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:DEVICEEMPLOYEES.InitPage()"
+<body onload="JavaScript:DEVICEEMPLOYEES.InitPage()"
 	onunload="JavaScript:DEVICEEMPLOYEES.ClosePage()">
 
 	<div class="container">

@@ -33,7 +33,7 @@
 
 
 </head>
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:DEVICEOPLOGS.InitPage()"
+<body onload="JavaScript:DEVICEOPLOGS.InitPage()"
 	onunload="JavaScript:DEVICEOPLOGS.ClosePage()">
 
 	<div class="container">

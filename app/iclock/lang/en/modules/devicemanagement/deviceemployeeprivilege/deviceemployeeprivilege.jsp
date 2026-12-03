@@ -44,7 +44,7 @@
 
 </head>
 
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:DEVICEEMPLOYEEPRIVILEGE.InitPage()">
+<body onload="JavaScript:DEVICEEMPLOYEEPRIVILEGE.InitPage()">
 
 	<div class="container-fluid">
 		<div class="row top-header">

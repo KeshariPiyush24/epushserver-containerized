@@ -44,7 +44,7 @@
 
 </head>
 
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:UPLOADEMPLOYEESATTENDANCE.InitPage()">
+<body onload="JavaScript:UPLOADEMPLOYEESATTENDANCE.InitPage()">
 
 	<div class="container">
 		<div class="jqgrid-header ui-widget-header txt-header" id="form_title">Upload Employees Attendance For a Device</div>

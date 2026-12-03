@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="../../../../../css/font-awesome/font-awesome-animation.min.css">
 
 </head>
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:DEVICEINFO.InitPage()"
+<body onload="JavaScript:DEVICEINFO.InitPage()"
 	onunload="JavaScript:DEVICEINFO.ClosePage()">
 
 	<div class="container">

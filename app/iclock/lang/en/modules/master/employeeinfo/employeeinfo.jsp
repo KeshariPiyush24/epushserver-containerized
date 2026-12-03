@@ -42,7 +42,7 @@
 
 </head>
 
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:EMPLOYEEINFO.InitPage()">
+<body onload="JavaScript:EMPLOYEEINFO.InitPage()">
 
 	<div class="container">
 		<div class="jqgrid-header  ui-widget-header">

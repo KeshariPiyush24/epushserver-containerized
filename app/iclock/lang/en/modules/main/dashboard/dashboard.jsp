@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="css/popup.css" type="text/css" />
 </head>
 
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:DASHBOARD.InitPage()">
+<body onload="JavaScript:DASHBOARD.InitPage()">
 	<div class="main" id="main">
 
 		<div class="menu-wrap">

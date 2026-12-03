@@ -42,7 +42,7 @@
 
 </head>
 
-<body oncopy="return false" oncut="return false" onpaste="return false" onload="JavaScript:UPLOADEMPLOYEEINFO.InitPage()">
+<body onload="JavaScript:UPLOADEMPLOYEEINFO.InitPage()">
 
 	<div class="container">
 		<div class="jqgrid-header ui-widget-header txt-header" id="form_title">Upload Employees Info</div>
