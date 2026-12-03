@@ -28,7 +28,37 @@ export default defineRailway(() => {
         value: "epush",
         description: "PostgreSQL user (also its superuser) created on first start and used by the ePush app. Leave the default unless you need another name.",
       },
+      // Standard Railway Postgres variables, so other services and tools can reference them (${{epush-db.DATABASE_URL}}).
+      PGHOST: {
+        value: "${{RAILWAY_PRIVATE_DOMAIN}}",
+        description: "Private-network hostname of this database. Filled in automatically; do not change.",
+      },
+      PGPORT: {
+        value: "5432",
+        description: "Port PostgreSQL listens on. Leave as 5432.",
+      },
+      PGUSER: {
+        value: "${{POSTGRES_USER}}",
+        description: "Standard libpq alias of POSTGRES_USER. Filled in automatically; do not change.",
+      },
+      PGPASSWORD: {
+        value: "${{POSTGRES_PASSWORD}}",
+        description: "Standard libpq alias of the generated POSTGRES_PASSWORD. Filled in automatically; do not change.",
+      },
+      PGDATABASE: {
+        value: "${{POSTGRES_DB}}",
+        description: "Standard libpq alias of POSTGRES_DB. Filled in automatically; do not change.",
+      },
+      DATABASE_URL: {
+        value: "postgresql://${{PGUSER}}:${{PGPASSWORD}}@${{PGHOST}}:${{PGPORT}}/${{PGDATABASE}}",
+        description: "Connection URL over Railway's private network, for services in this project. Filled in automatically; do not change.",
+      },
+      DATABASE_PUBLIC_URL: {
+        value: "postgresql://${{PGUSER}}:${{PGPASSWORD}}@${{RAILWAY_TCP_PROXY_DOMAIN}}:${{RAILWAY_TCP_PROXY_PORT}}/${{PGDATABASE}}?sslmode=require",
+        description: "Connection URL for outside tools (DataGrip, DBeaver, psql) through the public TCP proxy. Paste it into your client as is. Filled in automatically; do not change.",
+      },
     },
+    tcpProxies: ["5432"],                                 // public endpoint for DataGrip, DBeaver, psql, etc.
     volumeMounts: { "/var/lib/postgresql/data": volume("pg-data") },
   });
 

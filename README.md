@@ -32,6 +32,8 @@ It works with no configuration. To change anything, copy `.env.example` to `.env
 | `DB_USER` | `epush` | PostgreSQL user (also its superuser) |
 | `DB_PASSWORD` | `epush` | PostgreSQL password — **change before exposing the server** |
 | `JAVA_OPTS` | `-Xms256m -Xmx1g -XX:+ExitOnOutOfMemoryError` | Tomcat JVM options (heap) |
+| `DB_BIND` | `127.0.0.1` | Interface PostgreSQL is published on. `0.0.0.0` lets other machines connect |
+| `DB_PUBLISH_PORT` | `5432` | Host port for PostgreSQL |
 | `DB_UI_PORT` | `8081` | Adminer (DB web UI) host port, optional tool |
 
 On start, `docker/entrypoint.sh` writes the app's `databaseconfig.properties` from these values and waits for PostgreSQL, so no file editing is needed.
@@ -48,9 +50,21 @@ On the device (Comm / Cloud Server / ADMS menu — wording varies):
 
 Then in the web UI add the device under **Device Management → Device Info**. The **Serial Number is mandatory** and must match the device. For India use time zone `330` (minutes). Devices talk to `/iclock/*.aspx`. The full vendor manual is in [`docs/ePushServer-manual.pdf`](docs/ePushServer-manual.pdf).
 
-Open `APP_PORT` in your firewall / security group for the device network. PostgreSQL is not published to the host by default.
+Open `APP_PORT` in your firewall / security group for the device network. PostgreSQL is published on `127.0.0.1:5432` only; see [Connect a database tool](#connect-a-database-tool).
 
 Punches land in monthly tables named `devicelogs_<month>_<year>` (e.g. `devicelogs_12_2026`).
+
+## Connect a database tool
+
+Works with any PostgreSQL client: DataGrip / IntelliJ IDEA (Database tool window), DBeaver, pgAdmin, `psql`. (The database is PostgreSQL, so MySQL-only tools such as MySQL Workbench will not connect.) TLS is on with a self-signed certificate: use SSL mode `require` (not `verify-full`).
+
+| Setup | Host | Port | Database / User / Password |
+|---|---|---|---|
+| Compose, same machine | `localhost` | `DB_PUBLISH_PORT` (5432) | `DB_NAME` / `DB_USER` / `DB_PASSWORD` |
+| Compose, other machine | server IP | `DB_PUBLISH_PORT` | same; first set `DB_BIND=0.0.0.0` and a strong `DB_PASSWORD`, open the port in the firewall |
+| Railway | `RAILWAY_TCP_PROXY_DOMAIN` of `epush-db` | `RAILWAY_TCP_PROXY_PORT` | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` |
+
+On Railway the `epush-db` service also exposes the usual variables: `DATABASE_URL` (private network, for other services), `DATABASE_PUBLIC_URL` (paste into DataGrip: *New → Data Source → PostgreSQL → URL*), and `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` / `PGDATABASE`. Anyone with the public URL can reach the database, so do not share it, and remove the TCP proxy on `epush-db` if you do not need outside access.
 
 ## Everyday commands
 
