@@ -35,6 +35,7 @@ It works with no configuration. To change anything, copy `.env.example` to `.env
 | `DB_BIND` | `127.0.0.1` | Interface PostgreSQL is published on. `0.0.0.0` lets other machines connect |
 | `DB_PUBLISH_PORT` | `5432` | Host port for PostgreSQL |
 | `DB_UI_PORT` | `8081` | Adminer (DB web UI) host port, optional tool |
+| `DB_UI_BIND` | `127.0.0.1` | Interface Adminer listens on. `0.0.0.0` exposes it to the network |
 
 On start, `docker/entrypoint.sh` writes the app's `databaseconfig.properties` from these values and waits for PostgreSQL, so no file editing is needed.
 
