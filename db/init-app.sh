@@ -18,3 +18,38 @@ SQL
 fi
 
 sql -f /opt/epush/schema.sql
+
+# ── CoreOne sync role ──────────────────────────────────────────────────────
+# Password from COREONE_SYNC_PASSWORD env var (random default for local dev).
+COREONE_SYNC_PW="${COREONE_SYNC_PASSWORD:-coreone_sync_change_me}"
+sql -v csync_password="$COREONE_SYNC_PW" <<'SQL'
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'coreone_sync') THEN
+    EXECUTE format('CREATE ROLE coreone_sync LOGIN PASSWORD %L', :'csync_password');
+  END IF;
+END $$;
+GRANT USAGE ON SCHEMA public TO coreone_sync;
+GRANT SELECT (deviceid, serialnumber, lastping) ON devices TO coreone_sync;
+GRANT SELECT (employeecodeindevice, employeename, employeerfidnumber, employeedevicepassword,
+              employeedevicegroup) ON employees TO coreone_sync;
+GRANT INSERT (employeename, employeecode, stringcode, numericcode, gender, companyid, departmentid,
+              categoryid, employeecodeindevice, employementtype, status, recordstatus)
+  ON employees TO coreone_sync;
+GRANT UPDATE (employeename) ON employees TO coreone_sync;
+GRANT USAGE ON SEQUENCE employees_employeeid_seq TO coreone_sync;
+GRANT SELECT (devicecommandid, status) ON devicecommands TO coreone_sync;
+GRANT INSERT (title, devicecommand, serialnumber, status, type, creationdate)
+  ON devicecommands TO coreone_sync;
+GRANT USAGE ON SEQUENCE devicecommands_devicecommandid_seq TO coreone_sync;
+GRANT SELECT ON devicelogs TO coreone_sync;
+DO $$
+DECLARE t text;
+BEGIN
+  FOR t IN SELECT tablename FROM pg_tables
+    WHERE schemaname = 'public' AND tablename ~ '^devicelogs_[0-9]{2}_[0-9]{4}$' LOOP
+    EXECUTE format('GRANT SELECT ON %I TO coreone_sync', t);
+  END LOOP;
+END $$;
+ALTER DEFAULT PRIVILEGES FOR ROLE epush IN SCHEMA public GRANT SELECT ON TABLES TO coreone_sync;
+SQL

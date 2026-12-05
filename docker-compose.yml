@@ -16,6 +16,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-epush}
       PGUSER: ${DB_USER:-epush}      # the app / DataGrip role: owns the database, not a superuser
       PGPASSWORD: ${DB_PASSWORD:-epush}
+      COREONE_SYNC_PASSWORD: ${COREONE_SYNC_PASSWORD:-coreone_sync_change_me}
       TZ: ${TZ:-Asia/Kolkata}
     ports:  # for DataGrip / DBeaver / psql; set DB_BIND=0.0.0.0 to allow other machines (and change DB_PASSWORD first)
       - "${DB_BIND:-127.0.0.1}:${DB_PUBLISH_PORT:-5432}:5432"
